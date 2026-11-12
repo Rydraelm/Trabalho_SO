@@ -110,3 +110,27 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_uname(void)
+{
+  return -1;
+}
+
+uint64
+sys_sysinfo(void)
+{
+  return -1;
+}
+
+uint64
+sys_getprocs(void)
+{
+  return -1;
+}
+
+uint64
+sys_trace(void)
+{
+  return -1;
+}
