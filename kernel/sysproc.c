@@ -132,5 +132,9 @@ sys_getprocs(void)
 uint64
 sys_trace(void)
 {
-  return -1;
+int mask;
+
+  argint(0, &mask);
+  myproc()->tracemask = mask;
+  return 0;
 }
