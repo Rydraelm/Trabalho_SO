@@ -156,6 +156,7 @@ UPROGS=\
 	$U/_ps\
 	$U/_strace\
 	$U/_stracetest\
+	$U/_straceiso\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
