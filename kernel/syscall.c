@@ -180,6 +180,8 @@ syscall(void)
   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
+    if (num == SYS_exit && (p->tracemask & (1 << num)))
+      printk("%d: syscall exit -> ?\n", p->pid);
     p->trapframe->a0 = syscalls[num]();
     if((p->tracemask & (1 << num)) && syscallnames[num])
       printk("%d: syscall %s -> %d\n", p->pid, syscallnames[num],
