@@ -4,6 +4,15 @@
 int
 main(int argc, char *argv[])
 {
-  printf("strace: ainda nao implementado (ret=%d)\n", trace(0));
-  exit(0);
+  if(argc < 3){
+    fprintf(2, "uso: strace mascara comando [args]\n");
+    exit(1);
+  }
+  if(trace(atoi(argv[1])) < 0){
+    fprintf(2, "strace: trace falhou\n");
+    exit(1);
+  }
+  exec(argv[2], &argv[2]);
+  fprintf(2, "strace: exec %s falhou\n", argv[2]);
+  exit(1);
 }
