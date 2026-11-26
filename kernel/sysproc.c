@@ -114,13 +114,41 @@ sys_uptime(void)
 uint64
 sys_uname(void)
 {
-  return -1;
+  uint64 addr;
+  struct utsname u;
+  struct proc *p = myproc();
+
+  argaddr(0, &addr);
+
+  safestrcpy(u.sysname, "xv6", sizeof(u.sysname));
+  safestrcpy(u.nodename, "xv6-riscv", sizeof(u.nodename));
+  safestrcpy(u.release, "6.1810", sizeof(u.release));
+  safestrcpy(u.version, "xv6-riscv SMP", sizeof(u.version));
+  safestrcpy(u.machine, "riscv64", sizeof(u.machine));
+
+  if (copyout(p->pagetable, p->sz, addr, (char *)&u, sizeof(u)) < 0)
+    return -1;
+
+  return 0;
 }
 
 uint64
 sys_sysinfo(void)
 {
-  return -1;
+  uint64 addr;
+  struct sysinfo info;
+  struct proc *p = myproc();
+
+  argaddr(0, &addr);
+
+  info.totalram = ktotalmem();
+  info.freeram = kfreemem();
+  info.mem_unit = 1;
+
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
+
+  return 0;
 }
 
 uint64

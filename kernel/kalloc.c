@@ -80,3 +80,25 @@ kalloc(void)
     memset((char *)r, 5, PGSIZE); // fill with junk
   return (void *)r;
 }
+
+// Retorna a quantidade de memória física livre em bytes.
+uint64
+kfreemem(void)
+{
+  struct run *r;
+  uint64 free_pages = 0;
+
+  acquire(&kmem.lock);
+  for (r = kmem.freelist; r != 0; r = r->next)
+    free_pages++;
+  release(&kmem.lock);
+
+  return free_pages * PGSIZE;
+}
+
+// Retorna a memória física gerenciável total em bytes (de end até PHYSTOP).
+uint64
+ktotalmem(void)
+{
+  return (uint64)PHYSTOP - PGROUNDUP((uint64)end);
+}
