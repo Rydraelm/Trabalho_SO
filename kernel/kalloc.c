@@ -80,3 +80,23 @@ kalloc(void)
     memset((char *)r, 5, PGSIZE); // fill with junk
   return (void *)r;
 }
+// Memoria livre em bytes: conta as paginas na lista livre.
+uint64
+kfreemem(void)
+{
+  struct run *r;
+  uint64 n = 0;
+
+  acquire(&kmem.lock);
+  for (r = kmem.freelist; r; r = r->next)
+    n++;
+  release(&kmem.lock);
+  return n * PGSIZE;
+}
+
+// Memoria total gerenciada pelo alocador, em bytes.
+uint64
+ktotalmem(void)
+{
+  return PHYSTOP - PGROUNDUP((uint64)end);
+}

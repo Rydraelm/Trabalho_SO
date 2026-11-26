@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sysinfo.h"
 #include "riscv.h"
 #include "defs.h"
 #include "param.h"
@@ -120,7 +121,16 @@ sys_uname(void)
 uint64
 sys_sysinfo(void)
 {
-  return -1;
+  uint64 addr;
+  struct sysinfo info;
+  struct proc *p = myproc();
+
+  argaddr(0, &addr);
+  info.totalmem = ktotalmem();
+  info.freemem = kfreemem();
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
+  return 0;
 }
 
 uint64
