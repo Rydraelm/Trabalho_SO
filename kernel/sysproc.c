@@ -154,7 +154,14 @@ sys_sysinfo(void)
 uint64
 sys_getprocs(void)
 {
-  return -1;
+  uint64 addr;
+  int max;
+
+  argaddr(0, &addr);
+  argint(1, &max);
+  if (max <= 0)
+    return -1;
+  return procinfo(addr, max);
 }
 
 uint64

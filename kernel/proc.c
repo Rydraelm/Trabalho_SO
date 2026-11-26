@@ -4,6 +4,7 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pinfo.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -700,4 +701,39 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+
+// Copy information about all active processes into the user-space
+// buffer at address addr.  At most max entries are written.
+// Returns the number of processes copied, or -1 on error.
+int
+procinfo(uint64 addr, int max)
+{
+  struct proc *p;
+  struct pinfo pi;
+  int count = 0;
+  struct proc *curproc = myproc();
+
+  for (p = proc; p < &proc[NPROC] && count < max; p++) {
+    acquire(&p->lock);
+    if (p->state == UNUSED) {
+      release(&p->lock);
+      continue;
+    }
+    pi.pid = p->pid;
+    pi.state = p->state;
+    pi.sz = p->sz;
+    safestrcpy(pi.name, p->name, sizeof(pi.name));
+    // Reading parent->pid is safe: pid never changes once assigned,
+    // and p->parent is only NUL for init (pid 1).
+    pi.ppid = p->parent ? p->parent->pid : 0;
+    release(&p->lock);
+
+    if (copyout(curproc->pagetable, curproc->sz,
+                addr + count * sizeof(pi), (char *)&pi, sizeof(pi)) < 0)
+      return -1;
+    count++;
+  }
+  return count;
 }
