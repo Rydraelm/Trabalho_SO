@@ -26,7 +26,7 @@ Documentação técnica e guia de reprodução do trabalho prático de **IM868 �
 Para clonar, compilar do zero e executar no QEMU:
 
 ```bash
-git clone [https://github.com/Rydraelm/Trabalho_SO.git](https://github.com/Rydraelm/Trabalho_SO.git)
+git clone https://github.com/Rydraelm/Trabalho_SO.git
 cd Trabalho_SO
 git checkout entrega
 make clean
